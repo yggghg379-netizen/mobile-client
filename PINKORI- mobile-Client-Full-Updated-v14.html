@@ -550,47 +550,7 @@
 }
 
 
-/* Original PINKORI client startup and landing screen */
-.client-loading-screen {
-    position: fixed; inset: 0; z-index: 200; display: flex;
-    align-items: center; justify-content: center; background: #191b1d;
-}
-.client-loading-screen.hidden { display: none; }
-.client-loading-box { width: min(100% - 40px, 360px); display:flex; flex-direction:column; align-items:center; text-align:center; }
-.client-brand { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:34px; user-select:none; }
-.client-brand-icon { width:44px; height:44px; background:#2b2d30; border:2px solid #9e9e9e; border-radius:12px; display:flex; align-items:center; justify-content:center; }
-.client-brand-title { color:#bdbdbd; font-size:32px; font-weight:900; letter-spacing:2.5px; }
-.client-spinner { width:46px; height:46px; border:4px solid #3a3d40; border-top-color:#e0e0e0; border-radius:50%; animation:client-spin .85s linear infinite; }
-@keyframes client-spin { to { transform:rotate(360deg); } }
-.client-loading-status { margin-top:23px; color:#bdbebe; font-size:14px; }
-.client-error-screen { position:fixed; inset:0; z-index:210; display:none; align-items:center; justify-content:center; padding:20px; background:#6b6b6b; }
-.client-error-screen.active { display:flex; }
-.client-dialog { width:min(100%,360px); padding:24px; background:#fff; color:#212121; border-radius:4px; box-shadow:0 10px 28px rgba(0,0,0,.28); }
-.client-dialog h2 { margin-bottom:14px; color:#212121; font-size:19px; font-weight:600; }
-.client-dialog p { margin-bottom:24px; color:#333; font-size:14px; line-height:1.5; }
-.client-dialog-actions { display:flex; justify-content:flex-end; }
-.client-retry { padding:10px 14px; border:0; border-radius:4px; background:transparent; color:#212121; font-size:14px; font-weight:700; cursor:pointer; }
-.client-main-screen { position:fixed; inset:0; z-index:10; display:none; flex-direction:column; align-items:center; justify-content:space-between; overflow:hidden; background:#121212; }
-.client-main-screen.active { display:flex; }
-.client-main-screen .bg-cards { position:absolute; inset:0; z-index:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:10px; padding:10px 10px 250px; overflow:hidden; opacity:.4; pointer-events:none; }
-.client-main-screen .bg-card { width:100%; aspect-ratio:1/1; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#242424; box-shadow:0 4px 10px rgba(0,0,0,.3); }
-.client-main-screen .bg-card img { display:block; width:100%; height:100%; object-fit:cover; }
-.client-logo-container { position:relative; z-index:5; width:100%; padding:clamp(70px,15vh,150px) 16px 0; text-align:center; pointer-events:none; }
-.client-logo { color:#fff; font-size:clamp(48px,10vw,80px); font-weight:900; letter-spacing:2px; text-shadow:0 4px 10px rgba(0,0,0,.5); -webkit-text-stroke:2px #121212; }
-.client-bottom-panel { position:relative; z-index:10; display:flex; flex-direction:column; align-items:center; width:min(100%,440px); margin-top:auto; padding:20px 20px max(34px,env(safe-area-inset-bottom)); }
-.client-btn { display:block; width:100%; margin-bottom:14px; padding:17px 18px; border:2px solid #fff; border-radius:12px; font-size:17px; font-weight:600; text-align:center; text-decoration:none; cursor:pointer; transition:background-color .18s ease,transform .18s ease; }
-.client-btn:active { transform:scale(.985); }
-.client-btn-create { background:#fff; color:#171717; }
-.client-btn-create:hover { background:#e8e8e8; }
-.client-btn-login { margin-bottom:20px; background:rgba(0,0,0,.2); color:#fff; }
-.client-btn-login:hover { background:rgba(255,255,255,.12); }
-.client-footer { display:flex; justify-content:center; flex-wrap:wrap; gap:12px 34px; margin:4px 0; }
-.client-footer a { display:inline-block; padding:8px 6px; color:#1e90ff; font-size:15px; font-weight:700; letter-spacing:.4px; text-decoration:underline; cursor:pointer; }
-@media(max-width:400px) { .client-brand-title{font-size:27px;} .client-main-screen .bg-cards{gap:8px;padding:8px 8px 220px;} .client-bottom-panel{padding-right:16px;padding-left:16px;} .client-btn{padding:15px;font-size:16px;} .client-footer{gap:8px 24px;} }
-@media(max-height:620px) { .client-logo-container{padding-top:7vh;} .client-bottom-panel{padding-bottom:max(16px,env(safe-area-inset-bottom));} .client-btn{padding-top:12px;padding-bottom:12px;} }
-@media(prefers-reduced-motion:reduce) { .client-spinner{animation-duration:2s;} .client-btn{transition:none;} }
-
-
+/* Original PINKORI landing screen */
 /* Account flow */
 .btn-submit:disabled { background:#3951ae; color:rgba(255,255,255,.55); cursor:not-allowed; opacity:.65; }
 .btn-submit:enabled { background:#246bff; color:#fff; cursor:pointer; opacity:1; }
@@ -604,23 +564,6 @@
 </head>
 <body>
 
-    <section class="client-loading-screen" id="clientLoadingScreen" aria-live="polite">
-        <div class="client-loading-box">
-            <div class="client-brand">
-                <div class="client-brand-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(12 12 12)" stroke="#9e9e9e" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="#9e9e9e"/></svg></div>
-                <div class="client-brand-title">PINKORI</div>
-            </div>
-            <div class="client-spinner" role="status" aria-label="Loading"></div>
-            <p class="client-loading-status" id="clientLoadingStatus">Starting PINKORI...</p>
-        </div>
-    </section>
-    <section class="client-error-screen" id="clientErrorScreen">
-        <div class="client-dialog" role="alertdialog" aria-labelledby="clientErrorTitle" aria-describedby="clientErrorMessage">
-            <h2 id="clientErrorTitle">Connection Error</h2>
-            <p id="clientErrorMessage">Unable to connect to the internet. Check your connection and try again.</p>
-            <div class="client-dialog-actions"><button type="button" class="client-retry" id="clientRetryBtn">RETRY</button></div>
-        </div>
-    </section>
     <main class="client-main-screen" id="clientMainScreen">
         <div class="bg-cards" id="clientBackgroundCards" aria-hidden="true"></div>
         <div class="client-logo-container"><div class="client-logo">PINKORI</div></div>
@@ -1150,65 +1093,10 @@ function restoreSession() {
     renderCalendar();
 })();
 
-// Original client startup: show loading, check connection, then open the landing screen.
-const CLIENT_CHECK_URL = "https://www.google.com/generate_204";
-const CLIENT_CHECK_TIMEOUT = 5000;
-const clientLoading = document.getElementById("clientLoadingScreen");
-const clientError = document.getElementById("clientErrorScreen");
+// Open the landing screen immediately. No startup loader or internet check.
 const clientMain = document.getElementById("clientMainScreen");
-const clientLoadingStatus = document.getElementById("clientLoadingStatus");
-const clientRetry = document.getElementById("clientRetryBtn");
-let clientMonitor = null;
-let clientRequestId = 0;
-let clientCheckBusy = false;
-
-function clientShowLoading(message) {
-    clientLoadingStatus.textContent = message;
-    clientLoading.classList.remove("hidden");
-    clientError.classList.remove("active");
-    clientMain.classList.remove("active");
-}
-function clientShowError() {
-    clientLoading.classList.add("hidden");
-    clientMain.classList.remove("active");
-    clientError.classList.add("active");
-}
-function clientShowMain() {
-    clientLoading.classList.add("hidden");
-    clientError.classList.remove("active");
-    clientMain.classList.add("active");
-}
-function clientCheckInternet() {
-    return new Promise(resolve => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), CLIENT_CHECK_TIMEOUT);
-        fetch(CLIENT_CHECK_URL + "?t=" + Date.now(), { method:"GET", mode:"no-cors", cache:"no-store", signal:controller.signal })
-            .then(() => { clearTimeout(timer); resolve(true); })
-            .catch(() => { clearTimeout(timer); resolve(false); });
-    });
-}
-async function clientRunCheck() {
-    const id = ++clientRequestId;
-    if (clientMonitor) clearInterval(clientMonitor);
-    clientShowLoading("Checking your connection...");
-    const online = await clientCheckInternet();
-    if (id !== clientRequestId) return;
-    if (!online) { clientShowError(); return; }
-    clientShowMain();
-    if (restoreSession()) { /* Restore the signed-in account after reload. */ }
-    clientMonitor = setInterval(async () => {
-        if (clientCheckBusy) return;
-        clientCheckBusy = true;
-        const connected = await clientCheckInternet();
-        clientCheckBusy = false;
-        if (!connected) {
-            clearInterval(clientMonitor);
-            clientMonitor = null;
-            clientShowError();
-        }
-    }, 10000);
-}
-clientRetry.addEventListener("click", clientRunCheck);
+clientMain.classList.add("active");
+restoreSession();
 
 // Main screen background cards. Missing PNG files remain dark cards.
 const clientBackgroundCards = document.getElementById("clientBackgroundCards");
