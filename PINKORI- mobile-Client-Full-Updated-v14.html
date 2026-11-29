@@ -604,23 +604,6 @@
 </head>
 <body>
 
-    <section class="client-loading-screen" id="clientLoadingScreen" aria-live="polite">
-        <div class="client-loading-box">
-            <div class="client-brand">
-                <div class="client-brand-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(12 12 12)" stroke="#9e9e9e" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="#9e9e9e"/></svg></div>
-                <div class="client-brand-title">PINKORI</div>
-            </div>
-            <div class="client-spinner" role="status" aria-label="Loading"></div>
-            <p class="client-loading-status" id="clientLoadingStatus">Starting PINKORI...</p>
-        </div>
-    </section>
-    <section class="client-error-screen" id="clientErrorScreen">
-        <div class="client-dialog" role="alertdialog" aria-labelledby="clientErrorTitle" aria-describedby="clientErrorMessage">
-            <h2 id="clientErrorTitle">Connection Error</h2>
-            <p id="clientErrorMessage">Unable to connect to the internet. Check your connection and try again.</p>
-            <div class="client-dialog-actions"><button type="button" class="client-retry" id="clientRetryBtn">RETRY</button></div>
-        </div>
-    </section>
     <main class="client-main-screen" id="clientMainScreen">
         <div class="bg-cards" id="clientBackgroundCards" aria-hidden="true"></div>
         <div class="client-logo-container"><div class="client-logo">PINKORI</div></div>
@@ -1150,65 +1133,10 @@ function restoreSession() {
     renderCalendar();
 })();
 
-// Original client startup: show loading, check connection, then open the landing screen.
-const CLIENT_CHECK_URL = "https://www.google.com/generate_204";
-const CLIENT_CHECK_TIMEOUT = 5000;
-const clientLoading = document.getElementById("clientLoadingScreen");
-const clientError = document.getElementById("clientErrorScreen");
+// Open the landing screen immediately without a startup loader or internet probe.
 const clientMain = document.getElementById("clientMainScreen");
-const clientLoadingStatus = document.getElementById("clientLoadingStatus");
-const clientRetry = document.getElementById("clientRetryBtn");
-let clientMonitor = null;
-let clientRequestId = 0;
-let clientCheckBusy = false;
-
-function clientShowLoading(message) {
-    clientLoadingStatus.textContent = message;
-    clientLoading.classList.remove("hidden");
-    clientError.classList.remove("active");
-    clientMain.classList.remove("active");
-}
-function clientShowError() {
-    clientLoading.classList.add("hidden");
-    clientMain.classList.remove("active");
-    clientError.classList.add("active");
-}
-function clientShowMain() {
-    clientLoading.classList.add("hidden");
-    clientError.classList.remove("active");
-    clientMain.classList.add("active");
-}
-function clientCheckInternet() {
-    return new Promise(resolve => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), CLIENT_CHECK_TIMEOUT);
-        fetch(CLIENT_CHECK_URL + "?t=" + Date.now(), { method:"GET", mode:"no-cors", cache:"no-store", signal:controller.signal })
-            .then(() => { clearTimeout(timer); resolve(true); })
-            .catch(() => { clearTimeout(timer); resolve(false); });
-    });
-}
-async function clientRunCheck() {
-    const id = ++clientRequestId;
-    if (clientMonitor) clearInterval(clientMonitor);
-    clientShowLoading("Checking your connection...");
-    const online = await clientCheckInternet();
-    if (id !== clientRequestId) return;
-    if (!online) { clientShowError(); return; }
-    clientShowMain();
-    if (restoreSession()) { /* Restore the signed-in account after reload. */ }
-    clientMonitor = setInterval(async () => {
-        if (clientCheckBusy) return;
-        clientCheckBusy = true;
-        const connected = await clientCheckInternet();
-        clientCheckBusy = false;
-        if (!connected) {
-            clearInterval(clientMonitor);
-            clientMonitor = null;
-            clientShowError();
-        }
-    }, 10000);
-}
-clientRetry.addEventListener("click", clientRunCheck);
+clientMain.classList.add("active");
+restoreSession();
 
 // Main screen background cards. Missing PNG files remain dark cards.
 const clientBackgroundCards = document.getElementById("clientBackgroundCards");
