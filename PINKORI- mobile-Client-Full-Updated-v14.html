@@ -1178,7 +1178,6 @@ function restoreSession() {
 // Open the landing screen immediately without a startup loader or internet probe.
 const clientMain = document.getElementById("clientMainScreen");
 clientMain.classList.add("active");
-restoreSession();
 
 // Main screen background cards. Missing PNG files remain dark cards.
 const clientBackgroundCards = document.getElementById("clientBackgroundCards");
@@ -1257,7 +1256,7 @@ window.addEventListener("popstate", event => {
 });
 if (new URLSearchParams(window.location.search).has("discord_code")) {
     completeDiscordHandoff();
-} else {
+} else if (!restoreSession()) {
     clientRunCheck();
 }
 </script>
