@@ -868,29 +868,28 @@ function showScreen(screen, updateHistory = true) {
     const createChoiceScreen = document.getElementById("createChoiceScreen");
     const mainScreen = document.getElementById("clientMainScreen");
     const homeFrameScreen = document.getElementById("homeFrameScreen");
-    if (!loginScreen || !createScreen || !createChoiceScreen || !mainScreen || !homeFrameScreen) return;
 
-    loginScreen.classList.add("screen-hidden");
-    createScreen.classList.add("screen-hidden");
-    createChoiceScreen.classList.add("screen-hidden");
-    homeFrameScreen.classList.remove("active");
-    mainScreen.classList.remove("active");
+    [loginScreen, createScreen, createChoiceScreen].forEach(element => {
+        if (element) element.classList.add("screen-hidden");
+    });
+    if (homeFrameScreen) homeFrameScreen.classList.remove("active");
+    if (mainScreen) mainScreen.classList.remove("active");
 
     if (screen === "create-choice") {
-        createChoiceScreen.classList.remove("screen-hidden");
+        if (createChoiceScreen) createChoiceScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "create-choice" }, "", "#create-choice");
     } else if (screen === "create") {
-        createScreen.classList.remove("screen-hidden");
+        if (createScreen) createScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "create" }, "", "#create");
     } else if (screen === "login") {
-        loginScreen.classList.remove("screen-hidden");
+        if (loginScreen) loginScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "login" }, "", "#login");
     } else if (screen === "cabinet" || screen === "home") {
         loadHomeApp();
-        homeFrameScreen.classList.add("active");
+        if (homeFrameScreen) homeFrameScreen.classList.add("active");
         if (updateHistory) history.pushState({ pinkoriScreen: "home" }, "", "#home");
     } else {
-        mainScreen.classList.add("active");
+        if (mainScreen) mainScreen.classList.add("active");
         if (updateHistory) history.pushState({ pinkoriScreen: "main" }, "", location.pathname);
     }
 }
@@ -984,7 +983,6 @@ genderButtons.forEach((button, index) => {
 });
 
 function openCabinet(username, updateHistory = true) {
-    loadHomeApp();
     showScreen("home", updateHistory);
 }
 
@@ -1206,7 +1204,8 @@ async function completeDiscordHandoff() {
         if (result.accessToken) localStorage.setItem("pinkoriApiToken", result.accessToken);
         localStorage.setItem(SESSION_KEY, result.account.username);
         localStorage.setItem(AUTH_METHOD_KEY, "discord");
-        openCabinet(result.account.username);
+        // Explicitly replace the registration view with the authenticated home screen.
+        openCabinet(result.account.username, true);
         return true;
     } catch (error) {
         console.error("PINKORI mobile Discord handoff failed:", error);
