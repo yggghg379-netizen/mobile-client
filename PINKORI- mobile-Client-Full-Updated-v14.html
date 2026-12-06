@@ -851,9 +851,12 @@ function loadBackgroundPng(img, filename) {
     img.decoding = "async";
 
     img.addEventListener("error", () => {
-        if (retries >= 3) return;
+        if (retries >= 3) {
+            img.removeAttribute("src");
+            img.style.display = "none";
+            return;
+        }
         retries += 1;
-        // Retry temporary CDN/network failures instead of permanently removing the PNG.
         window.setTimeout(() => {
             img.src = imageUrl + "?retry=" + retries;
         }, 300 * retries);
