@@ -1282,6 +1282,7 @@ async function redeemDiscordCode(code) {
                     : (result.error || "Discord sign-in could not be completed.");
             const error = new Error(statusMessage);
             error.status = response.status;
+            if (result.code === "ACCOUNT_BANNED") { error.code = result.code; error.ban = result.ban; }
             if (response.status < 500) {
                 error.permanent = true;
                 throw error;
