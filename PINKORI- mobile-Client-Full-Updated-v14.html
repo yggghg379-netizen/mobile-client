@@ -689,6 +689,7 @@
         <div class="form-container" aria-label="Choose registration method">
             <button type="button" class="btn btn-quick" onclick="startDiscordLink()">Link Discord</button>
             <button type="button" class="btn btn-quick" onclick="showScreen('create')">Log in account</button>
+            <p id="discordLinkMessage" role="status" style="min-height:18px;color:#bdbdbd;font-size:13px;text-align:center;line-height:1.4;"></p>
         </div>
     </section>
 
@@ -1201,7 +1202,13 @@ async function redeemDiscordCode(code) {
             });
             const result = await response.json();
             if (response.ok) return result;
-            const error = new Error(result.error || "Discord sign-in could not be completed.");
+            const statusMessage = response.status === 404
+                ? "The registration server is temporarily closed for maintenance."
+                : response.status === 403
+                    ? "Discord registration is not available in your region."
+                    : (result.error || "Discord sign-in could not be completed.");
+            const error = new Error(statusMessage);
+            error.status = response.status;
             if (response.status < 500) {
                 error.permanent = true;
                 throw error;
