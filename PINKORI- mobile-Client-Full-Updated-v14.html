@@ -1330,6 +1330,7 @@ async function completeDiscordHandoff() {
         openCabinet(result.account.username, true);
         return true;
     } catch (error) {
+        if (error.code === "ACCOUNT_BANNED") { showPinkoriBanScreen(error.ban, false, false); return false; }
         console.error("PINKORI mobile Discord handoff failed:", error);
         showScreen("create-choice", false);
         const message = document.getElementById("discordLinkMessage");
