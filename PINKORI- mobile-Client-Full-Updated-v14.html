@@ -819,7 +819,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
         </div>
         <div class="form-container" aria-label="Choose registration method">
             <button type="button" class="btn btn-quick" onclick="startDiscordLink()">Link Discord</button>
-            <button type="button" class="btn btn-quick" onclick="showScreen('create')">Log in account</button>
+            <button type="button" class="btn btn-quick" onclick="openUncheckedCreate()">Log in account</button>
             <p id="discordLinkMessage" role="status" style="min-height:18px;color:#bdbdbd;font-size:13px;text-align:center;line-height:1.4;"></p>
         </div>
     </section>
@@ -1085,6 +1085,9 @@ function showScreen(screen, updateHistory = true) {
     }
 }
 window.showScreen = showScreen;
+function openUncheckedCreate() {
+    window.location.assign("create-unchecked.html?return=PINKORI-%20mobile-Client-Full-Updated-v14.html");
+}
 let quickSignInReturnScreen = "login";
 function openQuickSignInForm(returnScreen) {
     quickSignInReturnScreen = returnScreen === "create" ? "create" : "login";
@@ -1712,7 +1715,11 @@ window.addEventListener("popstate", event => {
     else if (hash === "#home" || hash === "#cabinet") { restoreSession().then(restored => { if (!restored) showScreen("main", false); }).catch(error => { console.error("PINKORI session restore failed:", error); showPinkoriBanScreen(null,false,true); }); }
     else showScreen("main", false);
 });
-if (new URLSearchParams(window.location.search).has("discord_code")) {
+const uncheckedCreateRequested = new URLSearchParams(window.location.search).get("uncheckedCreate") === "1";
+if (uncheckedCreateRequested) {
+    history.replaceState(history.state, "", location.pathname);
+    showScreen("create", false);
+} else if (new URLSearchParams(window.location.search).has("discord_code")) {
     completeDiscordHandoff();
 } else {
     restoreSession().then(restored => { if (!restored) clientRunCheck(); }).catch(error => { console.error("PINKORI session restore failed:", error); showPinkoriBanScreen(null,false,true); });
