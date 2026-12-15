@@ -984,28 +984,35 @@
     }catch(_){}
     notifyParent({action:"theme",palette});
   }
-  function requireVerifiedEmail(){ return true; }
+  function requireVerifiedEmail(){
+    if(emailVerified) return true;
+    if(!emailStatusLoaded) notice.textContent = "Checking verified email status. Exclusive themes are locked until verification is confirmed.";
+    else notice.textContent = "Verify your email in Settings → Account Info to unlock Exclusive themes.";
+    notice.style.display = "block";
+    return false;
+  }
   function updateThemeAccess(){
-    notice.style.display = "none";
+    notice.style.display = emailVerified ? "none" : "block";
     document.querySelectorAll(".category-tabs .tab-pill").forEach(button=>{
-      button.disabled = false;
-      button.removeAttribute("aria-disabled");
-      button.style.opacity = "";
-      button.style.cursor = "";
+      button.disabled = !emailVerified;
+      button.setAttribute("aria-disabled",String(!emailVerified));
+      button.style.opacity = emailVerified ? "" : ".42";
+      button.style.cursor = emailVerified ? "" : "not-allowed";
     });
     const reset = document.getElementById("reset-default-btn");
-    if(reset){reset.disabled=false;reset.removeAttribute("aria-disabled");}
+    if(reset){reset.disabled=!emailVerified;reset.setAttribute("aria-disabled",String(!emailVerified));}
     const banner = document.getElementById("active-theme-banner");
-    if(banner){banner.style.opacity="";banner.style.cursor="pointer";}
+    if(banner){banner.style.opacity=emailVerified?"":"0.5";banner.style.cursor=emailVerified?"pointer":"not-allowed";}
     document.querySelectorAll("#themes-grid .theme-card").forEach(card=>{
-      card.removeAttribute("aria-disabled");
-      card.style.opacity="";
-      card.style.cursor="pointer";
+      card.setAttribute("aria-disabled",String(!emailVerified));
+      card.style.opacity=emailVerified?"":".45";
+      card.style.cursor=emailVerified?"pointer":"not-allowed";
     });
   }
 
   const originalSwitchCategory = window.switchCategory;
   window.switchCategory = function(category,button){
+    if(!requireVerifiedEmail()) return;
     return originalSwitchCategory.call(this,category,button);
   };
   const originalSelectTheme = window.selectTheme;
@@ -1061,7 +1068,7 @@
     }finally{
       emailStatusLoaded = true;
       updateThemeAccess();
-      {
+      if(emailVerified){
         try{
           const savedTheme=localStorage.getItem("pinkoriDeviceTheme")||"Default";
           const savedMode=localStorage.getItem("pinkoriDeviceMode")||"system";
